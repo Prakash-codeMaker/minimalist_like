@@ -1,47 +1,54 @@
-# SAR Pulse — AI Product Engineer Take-Home
+# SAR Pulse — Logistics Intelligence Control Tower
 
-A responsive leadership dashboard and enquiry-tracking prototype for the SAR Strategy & Data assessment.
+A responsive leadership dashboard and workflow prototype for the SAR AI Product Engineer assessment.
 
-## Open the app
+## Live product
 
-The root `index.html` is the site entry point. It loads the revised assessment CSV directly from the supplied Google Sheet, removes exact duplicate job references, normalises INR/USD/AED values using the documented booking-month proxies, and supports filters for booking month, zone, branch, salesperson, mode and direction.
+- **Dashboard:** https://sar-pulse-dashboard.vercel.app
+- **Repository:** https://github.com/Prakash-codeMaker/minimalist_like
 
-The app includes:
-- **Part A — Performance:** revenue, gross profit, margin, job count, invoice-to-payment cycle, aged unpaid work, branch revenue, salesperson comparison and operational exceptions.
-- **Part B — Data quality:** issue register, cleaning decisions and source-control recommendations.
-- **Part C — Enquiry tracker:** create and update New / Quoted / Won / Lost enquiries.
+## Experience overview
+
+The front end has been redesigned as a logistics intelligence control tower rather than a generic admin table. It includes:
+
+- A dark, animated shipment-route hero illustrating the movement from origin through transit to delivery.
+- A clickable four-stage data pipeline explaining source, validation, normalisation and decision layers.
+- Filter-aware commercial KPIs, SVG monthly trend chart, branch contribution bars, job-status donut and collection-ageing visual.
+- Dedicated Revenue, Operations, Data Quality and Enquiry Workflow views.
+- A clickable six-stage enquiry-to-cash lifecycle with contextual hand-off explanations.
+- A collection work queue, exception register and data-control framework.
+- A drag-and-drop enquiry board with New, Qualified, Quoted, Won and Lost stages.
+- Responsive layouts and reduced-motion support.
+
+## Data source and methodology
+
+The dashboard loads the revised assessment CSV directly from the Google Sheet provided by SAR. It processes the data in the browser.
+
+- Source baseline: 1,530 rows and 1,500 unique job references.
+- 30 exact duplicate copies are removed before aggregating.
+- Mixed DMY / MDY date values are parsed with chronology checks; unresolved ambiguous values are treated conservatively.
+- Branch zones are normalised using the dominant branch zone. Six Pune records tagged North remain a documented source exception.
+- USD/AED values use booking-month reference proxies for analytical comparison. These are not official ledger rates; Finance-approved transaction-date rates must be used for accounting.
+- Negative gross profit, extreme cost ratios, aged invoices, delivered jobs without invoices and date anomalies remain visible as operational exceptions.
+- Invoice-to-payment cycle time uses only records with valid booking ≤ invoice ≤ payment chronology.
+- Ageing is frozen at 21 December 2026; “over 60 days” is strictly greater than 60 days.
+
+See [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md) and [AI_USE_LOG.md](AI_USE_LOG.md) for detailed treatment and validation notes.
 
 ## Run locally
 
-Open `index.html` in a modern browser with internet access. Alternatively, run:
+Open `index.html` in a modern browser with internet access, or run:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+Visit `http://localhost:8000`.
 
-## Data methodology
+## Enquiry workflow limitation
 
-- Revised assessment sheet: 1,530 source rows and 1,500 unique `job_no` values.
-- 30 exact repeated copies are removed; conflicting duplicate versions were not found.
-- Mixed DMY / MDY dates are parsed with chronology checks; ambiguous values default to DMY unless the sample period or event sequence supports MDY.
-- Branch zone is normalised using each branch's dominant zone; six Pune rows tagged North remain source exceptions and are analysed under West.
-- USD/AED conversion uses monthly average reference proxies by booking month. These are analytical assumptions, not accounting rates. Replace them with Finance-approved transaction-date rates before ledger use.
-- Negative margins, extreme costs, aged receivables, delivered jobs without invoices and date anomalies are flagged rather than silently deleted.
-- The invoice-to-payment average uses only jobs with valid booking ≤ invoice ≤ payment chronology.
-- Ageing is frozen at 21 December 2026; “over 60 days” means strictly greater than 60.
-
-See [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md) and [AI_USE_LOG.md](AI_USE_LOG.md).
-
-## CRM scope and limitations
-
-The enquiry tracker uses browser `localStorage`. Entries survive refreshes in the same browser but are not shared across users or devices. A production implementation should use company SSO or Supabase Auth, server-side validation, a shared database, audit history and row-level security keyed by `salesperson_id`.
-
-## Submission repository note
-
-This assessment is published in the existing empty public repository [Prakash-codeMaker/minimalist_like](https://github.com/Prakash-codeMaker/minimalist_like), which was repurposed for this task. Its original repository name has been retained. The repository contains the dashboard and supporting documents.
+The enquiry board is a front-end prototype. Its records are stored in browser `localStorage`, so they persist in that browser but are not shared between users or devices. A production implementation should add company SSO, server-side validation, a shared database, audit history and row-level access controls.
 
 ## AI disclosure
 
-This work was assisted with ChatGPT in this environment. SAR's brief says Claude is expected for most code generation; Claude was not used in this session and is not claimed. The AI-use log records that accurately.
+This work was assisted with ChatGPT in this environment. SAR's brief says Claude is expected for most code generation; Claude was not used in this session and is not claimed.
