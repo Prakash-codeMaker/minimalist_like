@@ -16,8 +16,11 @@ The front end has been redesigned as a logistics intelligence control tower rath
 - Filter-aware commercial KPIs, SVG monthly trend chart, branch contribution bars, job-status donut and collection-ageing visual.
 - Dedicated Revenue, Operations, Data Quality and Enquiry Workflow views.
 - A clickable six-stage enquiry-to-cash lifecycle with contextual hand-off explanations.
-- A collection work queue, exception register and data-control framework.
-- A drag-and-drop enquiry board with New, Qualified, Quoted, Won and Lost stages.
+- A four-zone comparison, branch ranking switch (revenue / gross profit / GP margin) and salesperson ranking switch (revenue / gross profit).
+- A collection work queue plus job-level drill-downs for negative-GP jobs, unpaid invoices over 60 days and delivered jobs without invoices.
+- A data-quality exception register with documented cleaning rules and before/after financial impact.
+- An enquiry form capturing customer, contact, mode, origin, destination, expected volume and follow-up date.
+- A four-stage drag-and-drop enquiry board (New, Quoted, Won, Lost), with due-today and overdue follow-up queues.
 - Responsive layouts and reduced-motion support.
 
 ## Data source and methodology
@@ -45,9 +48,30 @@ python -m http.server 8000
 
 Visit `http://localhost:8000`.
 
-## Enquiry workflow limitation
+## Enquiry workflow: prototype boundary and production access design
 
-The enquiry board is a front-end prototype. Its records are stored in browser `localStorage`, so they persist in that browser but are not shared between users or devices. A production implementation should add company SSO, server-side validation, a shared database, audit history and row-level access controls.
+The enquiry board is a front-end prototype. Records are stored in browser `localStorage`; they persist in that browser but are not shared between users or devices. Follow-up dates are evaluated against the browser's local calendar date. Won and Lost enquiries are treated as closed and are excluded from the due/overdue queue.
+
+A production release should use the following ownership model:
+
+1. **Authentication:** company SSO through OIDC (for example, Microsoft Entra ID or the organisation's identity provider). The server validates the signed session/JWT; the browser must not be trusted to declare a salesperson identity.
+2. **Identity mapping:** map the authenticated identity's immutable subject/email to a server-managed `salesperson_id` and role (`salesperson`, `manager`, or `admin`). Do not use a free-text contact field as the access-control key.
+3. **Ownership on create:** the API derives `owner_user_id` / `salesperson_id` from the validated session. It ignores or rejects any client-supplied owner identifier.
+4. **Read/write isolation:** every enquiry query and mutation is scoped server-side to the signed-in salesperson's owner ID. A salesperson can read and update only their own records; managers see their authorised team; admins have explicitly granted portfolio access.
+5. **Database enforcement:** with Supabase/Postgres, enable Row Level Security on the enquiries table. Example policy intent: a salesperson may select/update rows only where `owner_user_id = auth.uid()`; a manager policy additionally checks a trusted team-membership table. Apply equivalent checks in API handlers even when RLS is enabled.
+6. **Audit and protection:** record actor, timestamp and changed fields for every status/follow-up edit; validate required fields and date formats server-side; rate-limit writes; back up the database; and test cross-user access with two separate salesperson accounts.
+
+This is a proposed production design, not a claim that authentication or multi-user access is implemented in this prototype.
+
+## One-week hardening plan
+
+- **Day 1:** confirm branch master, salesperson directory, official FX source and exception ownership with SAR; reconcile ambiguous dates and source anomalies.
+- **Day 2:** move CSV ingestion into a validated backend job with schema checks, duplicate/conflict handling, versioned imports and a refresh timestamp.
+- **Day 3:** implement SSO, user/team roles, server-side authorisation and database row-level policies; test salesperson A cannot read salesperson B's enquiries.
+- **Day 4:** replace localStorage with a shared database, add audit history, due-date reminders and enquiry search/edit/archive flows.
+- **Day 5:** add automated unit and data-reconciliation tests for INR normalisation, KPI totals, ageing boundaries, filters and exception counts.
+- **Day 6:** add monitoring, structured error logs, secure secrets, backup/restore and a staging environment; test responsive UI and accessibility in real browsers.
+- **Day 7:** conduct user acceptance with sales, branch operations and finance; reconcile dashboard totals to the approved ledger and document sign-off.
 
 ## AI disclosure
 
